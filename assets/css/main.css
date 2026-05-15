@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-50: 255 247 237;
+  --brand-100: 255 237 213;
+  --brand-300: 253 186 116;
+  --brand-400: 251 146 60;
+  --brand-500: 249 115 22;
+  --brand-600: 234 88 12;
+  --brand-700: 194 65 12;
+  --accent: 14 165 233;
+}
+
+html,
+body,
+#__nuxt {
+  height: 100%;
+  background: #f8fafc;
+}
+
+/* 整站桌面端仍按移动优先，居中展示 */
+.mobile-frame {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fffef8, #f7f9ff);
+}
+
+/* 隐藏滚动条美化 */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 简单 modal 基础 */
+.wmt-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.wmt-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+/* 新增条目动画 */
+@keyframes wmt-highlight-in {
+  0% { background-color: rgb(var(--brand-100) / 0.7); transform: translateY(-4px); opacity: 0.4; }
+  100% { background-color: white; transform: translateY(0); opacity: 1; }
+}
+.wmt-row-new {
+  animation: wmt-highlight-in 0.9s ease-out;
+}

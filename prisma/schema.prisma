@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Activity {
+  id                       Int      @id @default(autoincrement())
+  activityKey              String   @unique
+  platform                 String
+  name                     String
+  tabLabel                 String
+  placeholder              String
+  description              String
+  jumpUrl                  String   @default("")
+  jumpUrlMini              String   @default("")
+  jumpFallback             String   @default("")
+  useLimitDefault          Int      @default(1)
+  useLimitFrontMax         Int      @default(3)
+  allowedKinds             String   @default("app,mini") // comma separated
+  labelPresets             String   @default("") // JSON array, 如 ["4-3","5-4","三人团"]
+  requireContribution      Boolean  @default(true)
+  contributionWindowHours  Int      @default(24)
+  useQuotaPerContribution  Int      @default(3)
+  enabled                  Boolean  @default(true)
+  sort                     Int      @default(0)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  tokens TokenItem[]
+  promos Promo[]
+  contributions Contribution[]
+}
+
+model TokenItem {
+  id            Int      @id @default(autoincrement())
+  activityKey   String
+  platform      String
+  kind          String   // app | mini | code
+  coreToken     String
+  tokenLabel    String   @default("")
+  rawContent    String
+  useLimit      Int      @default(1)
+  useCount      Int      @default(0)
+  used          Int      @default(0) // 0 未耗尽 / 1 已耗尽
+  sessionKey    String   @default("") // 贡献者会话指纹
+  ipRaw         String   @default("")
+  ipMasked      String   @default("")
+  status        String   @default("active") // active | banned
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  activity Activity @relation(fields: [activityKey], references: [activityKey])
+
+  @@index([activityKey, used, createdAt])
+  @@index([sessionKey, activityKey])
+  @@index([coreToken])
+}
+
+model Promo {
+  id            Int      @id @default(autoincrement())
+  activityKey   String
+  kind          String   @default("app")
+  rawContent    String
+  coreToken     String
+  tokenLabel    String   @default("")
+  promoTag      String   @default("")
+  promoTagColor String   @default("red")
+  jumpUrl       String   @default("")
+  jumpUrlMini   String   @default("")
+  clickCount    Int      @default(0)
+  sortOrder     Int      @default(100)
+  enabled       Boolean  @default(true)
+
+  activity Activity @relation(fields: [activityKey], references: [activityKey])
+
+  @@index([activityKey, enabled, sortOrder])
+}
+
+model Contribution {
+  id          Int      @id @default(autoincrement())
+  sessionKey  String
+  activityKey String
+  tokenId     Int
+  quotaUsed   Int      @default(0)
+  quotaTotal  Int      @default(3)
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  activity Activity @relation(fields: [activityKey], references: [activityKey])
+
+  @@index([sessionKey, activityKey, expiresAt])
+}
+
+model RateLimit {
+  id        Int      @id @default(autoincrement())
+  bucket    String   @unique // eg. add:<ip>:<activityKey>:<yyyymmddhh>
+  count     Int      @default(0)
+  expiresAt DateTime
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AdminSession {
+  id          Int      @id @default(autoincrement())
+  token       String   @unique
+  userId      Int
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  @@index([userId])
+}
+
+/// 顶部即提示入口按钮（领平台券/外卖券合集/官方大额券/干饭方案等）
+model Entry {
+  id           Int      @id @default(autoincrement())
+  title        String
+  subtitle     String   @default("")
+  variant      String   @default("primary") // primary | outline | accent
+  action       String   @default("url") // url | promo_modal | about | group | entries | copy
+  jumpUrl      String   @default("")
+  copyContent  String   @default("") // action=copy 时复制的文本
+  openInNew    Boolean  @default(true)
+  icon         String   @default("")
+  enabled      Boolean  @default(true)
+  sort         Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// KV 配置表：theme.primary / about.title / about.body / group.qrUrl / home.tipText 等
+model SystemSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String   @default("")
+  type      String   @default("string") // string | json | html | url
+   group     String   @default("misc")
+  note      String   @default("")
+  isPublic  Boolean  @default(false) // 公开给用户端 API
+  updatedAt DateTime @updatedAt
+}
+
+/// 管理员管理口令时的操作审计
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  adminId    Int
+  action     String
+  target     String   @default("")
+  payload    String   @default("") // JSON
+  ip         String   @default("")
+  createdAt  DateTime @default(now())
+  @@index([createdAt])
+}

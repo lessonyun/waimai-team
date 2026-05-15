@@ -1,0 +1,28 @@
+{
+  "name": "waimai-team",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare && prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "6.12.2",
+    "@types/node": "22.10.2",
+    "nuxt": "3.14.1592",
+    "prisma": "5.22.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vue-tsc": "2.1.10"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0",
+    "entities": "^4.5.0",
+    "nanoid": "5.0.9"
+  }
+}

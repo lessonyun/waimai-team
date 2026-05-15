@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+
+# nuxt
+.nuxt/
+.output/
+.data/
+dist/
+
+# logs
+*.log
+logs/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# database (sqlite local/prod)
+prisma/dev.db
+prisma/dev.db-journal
+prisma/prisma/dev.db
+prisma/prisma/dev.db-journal
+prisma/*.db
+prisma/*.db-journal
+*.sqlite
+*.sqlite-journal
+
+# pm2 / runtime
+.pm2/
+
+# screenshots / scratch
+.screens/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+*.swp
